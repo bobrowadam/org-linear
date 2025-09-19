@@ -28,21 +28,20 @@ async function toOrgNode({
   description,
   createdAt,
   state,
-  cycle: cyclePromise,
+  cycle,
   url,
   identifier,
   parent,
 }: Issue) {
   const parentIssue = await parent;
-  const cycle = await cyclePromise;
+
   return {
     title,
     description: formatDescription(description),
     createdAt,
     state: (await state)?.name,
-    deadline: cycle?.endsAt,
-    scheduled: cycle?.startsAt,
-    cycleNumber: cycle?.number,
+    deadline: (await cycle)?.endsAt,
+    scheduled: (await cycle)?.startsAt,
     url,
     identifier,
     parentId: parentIssue ? parentIssue.identifier : null,

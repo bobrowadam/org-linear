@@ -30,7 +30,7 @@
 (defun linear/json-to-org-ast (linear-issues)
   "Convert LINEAR-ISSUES JSON to org AST."
   (mapcar (lambda (issue)
-            (linear/issue-to-org issue))
+            (linear/issue-to-org issue 1))
           linear-issues))
 
 (defun linear/export-to-org-file ()
@@ -58,16 +58,18 @@
        :month-start ,(decoded-time-month time)
        :day-start ,(decoded-time-day time))))
 
-(defun linear/issue-to-org (issue)
-  "Convert ISSUE to org-element structure."
+(defun linear/issue-to-org (issue &optional level)
+  "Convert ISSUE to org-element structure with optional LEVEL."
   (let ((title (alist-get 'title issue))
         (linear-id (alist-get 'identifier issue))
         (issue-state (alist-get 'state issue))
         (description (alist-get 'description issue))
         (deadline (alist-get 'deadline issue))
         (scheduled (alist-get 'scheduled issue))
-        (url (alist-get 'url issue)))
-    `(headline ( :level 1
+        (url (alist-get 'url issue))
+        (children (alist-get 'children issue))
+        (current-level (or level 1)))
+    `(headline ( :level ,current-level
                  :title ,(format "[%s] - %s" linear-id title)
                  :todo-keyword ,(linear/state-to-todo issue-state)
                  :todo-type todo)
@@ -93,8 +95,12 @@
                                    ,(format "linear-id: %s" linear-id)
                                    "\n"
                                    ,(when description
-                                      `(headline (:level 2 :title ,(linear/format-description description))
-                                                 (section nil ()))))))))
+                                      `(headline (:level ,(+ current-level 1) :title ,(linear/format-description description))
+                                                 (section nil ()))))
+                        ,@(when children
+                            (mapcar (lambda (child)
+                                      (linear/issue-to-org child (+ current-level 1)))
+                                    children))))))
 (defun linear/bun--process-filter (process output)
   "Filter the bun PROCESS OUTPUT and apply ANSI color."
   (when (buffer-live-p (process-buffer process))
@@ -116,7 +122,7 @@
       (if (= exit-code 0)
           (with-default-dir (file-name-directory (locate-library "org-linear"))
             (linear/export-to-org-file))
-          (message "Linear Process completed successfully")
+        (message "Linear Process completed successfully")
         (error "Linear Process failed with exit code %d" exit-code)))))
 
 ;;;###autoload
