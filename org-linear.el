@@ -126,7 +126,7 @@
     (when (eq status 'exit)
       (if (= exit-code 0)
           (with-default-dir (file-name-directory (locate-library "org-linear"))
-            (linear/export-to-org-file))
+                            (linear/export-to-org-file))
         (message "Linear Process completed successfully")
         (error "Linear Process failed with exit code %d" exit-code)))))
 
@@ -135,12 +135,12 @@
   "Update the Linear Org agenda file."
   (interactive)
   (with-default-dir (file-name-directory (locate-library "org-linear"))
-    (make-process
-     :name "bun-process"
-     :buffer *linear-output-buffer-name*
-     :command '("bun" "run" "index.ts")
-     :filter #'linear/bun--process-filter
-     :sentinel #'linear/bun--process-sentinel)))
+                    (make-process
+                     :name "bun-process"
+                     :buffer *linear-output-buffer-name*
+                     :command '("bun" "run" "index.ts")
+                     :filter #'linear/bun--process-filter
+                     :sentinel #'linear/bun--process-sentinel)))
 
 (defun linear/state-to-todo (state)
   "Map Linear issue STATE to Org TODO item."
