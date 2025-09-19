@@ -8,8 +8,13 @@
 (require 'dash)
 (require 'xterm-color)
 (require 'org)
+(require 'auth-source)
 
-(setenv "LINEAR_API_KEY" (exec-path-from-shell-getenv "LINEAR_API_KEY"))
+(if-let ((linear_secret (auth-source-pick-first-password :host "linear.app")))
+    (setenv "LINEAR_API_KEY" linear_secret)
+  (setenv "LINEAR_API_KEY" (exec-path-from-shell-getenv "LINEAR_API_KEY")))
+(unless (getenv "LINEAR_API_KEY")
+  (error "You need to define 'LINEAR_API_KEY' env variable, either in the shell environment or in an authinfo.gpg file"))
 
 (defconst *linear-output-buffer-name* "*linear-output*"
   "Buffer name for Linear output.")
